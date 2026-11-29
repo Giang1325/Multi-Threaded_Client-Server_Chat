@@ -14,6 +14,11 @@ CC      = gcc
 # _DEFAULT_SOURCE: can cho SO_REUSEPORT va bzero (hai thu nay la mo rong BSD,
 # khong co trong POSIX.1-2008 nen -D_POSIX_C_SOURCE mot minh se bao loi).
 CFLAGS  = -std=c99 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -g -pthread
+# -MMD -MP: gcc sinh them file .d ghi lai .c dang phu thuoc .h nao; -include
+# o duoi doc lai cac file .d do, de sua .h (vd doi MAX_CLIENTS trong common.h)
+# thi make biet duong ma build lai dung file .c lien quan, khong phai xoa
+# bin/ roi make lai moi thay doi co tac dung.
+CFLAGS += -MMD -MP
 LDFLAGS = -pthread
 BIN     = bin
 
@@ -21,14 +26,24 @@ BIN     = bin
 
 all: $(BIN)/server $(BIN)/client
 
-$(BIN)/server: server/server.c | $(BIN)
-	$(CC) $(CFLAGS) $< -o $@ $(LDFLAGS)
+SERVER_SRCS = server/io.c server/registry.c server/broadcast.c \
+              server/file_transfer.c server/client_handler.c server/main.c
+SERVER_OBJS = $(SERVER_SRCS:.c=.o)
+
+$(BIN)/server: $(SERVER_OBJS) | $(BIN)
+	$(CC) $(SERVER_OBJS) -o $@ $(LDFLAGS)
+
+server/%.o: server/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
 
 $(BIN)/client: client/client.c | $(BIN)
 	$(CC) $(CFLAGS) $< -o $@ $(LDFLAGS)
 
 $(BIN):
 	mkdir -p $(BIN)
+
+-include $(SERVER_OBJS:.o=.d)
 
 # Build kem AddressSanitizer (lay theo Makefile cua repo mau)
 asan: CFLAGS += -g3 -fsanitize=address
@@ -38,4 +53,4 @@ test:
 	@echo "Chua co test"
 
 clean:
-	rm -rf $(BIN) *.o server/*.o client/*.o common/*.o tests/*.o
+	rm -rf $(BIN) *.o server/*.o client/*.o common/*.o tests/*.o server/*.d
