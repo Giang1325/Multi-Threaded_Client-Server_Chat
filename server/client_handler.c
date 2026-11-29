@@ -94,9 +94,12 @@ void *handle_client(void *arg){
 		}
 	}
 
-  /* Delete client from queue and yield thread */
-	close(cli->sockfd);
+  /* Delete client from queue and yield thread.
+     queue_remove TRUOC, close() SAU: neu close() chay truoc, co mot khoang ma client da mat fd nhung van con trong clients[], nen luong
+     khac dang broadcast (registry_broadcast) van ghi vao fd da dong -> loi EBADF, va te hon la fd do co the da duoc accept() cap lai cho
+	 client khac, khien tin gui nham nguoi. */
   queue_remove(cli->uid);
+	close(cli->sockfd);
   free(cli);
   pthread_detach(pthread_self());
 
