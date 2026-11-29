@@ -63,7 +63,17 @@ void *handle_client(void *arg){
 			send_message(out, cli->uid);
 			leave_flag = 1;
 		} else if(n == LINE_LONG){
-			send_to(cli->sockfd, SYS_PREFIX "Tin nhan qua dai, da bo qua.\n");
+			if(strncmp(in, "/file ", 6) == 0){
+				/* Header /file qua dai: khong biet chac con bao nhieu byte
+				   file se theo sau, tiep tuc doc nhu dong chat binh thuong
+				   se lam du lieu nhi phan cua file bi hieu nham la dong
+				   moi o lan recv_line ke tiep, vo khung giao thuc. Dong
+				   luon ket noi, giong cach relay_file xu ly header sai cu phap. */
+				send_to(cli->sockfd, SYS_PREFIX "Header /file qua dai hoac sai cu phap. Dong ket noi.\n");
+				leave_flag = 1;
+			} else {
+				send_to(cli->sockfd, SYS_PREFIX "Tin nhan qua dai, da bo qua.\n");
+			}
 		} else if(n == 0){
 			/* chi bam Enter, khong phat gi */
 		} else if(strcmp(in, "/list") == 0){
