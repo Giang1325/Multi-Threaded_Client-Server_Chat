@@ -49,7 +49,8 @@ Một server xử lý tuần tự chỉ phục vụ được một client tại 
 | Tên không hợp lệ | `*** Ten khong hop le. Ten dai 2-31 ky tu, khong chua dau cach.\n` |
 | Phòng đầy | `*** Phong da day, vui long thu lai sau.\n` |
 | Có người gửi file | `/file <ten_nguoi_gui> <ten_file> <so_byte>\n` rồi đúng `<so_byte>` byte dữ liệu nhị phân — gửi cho mọi người trong phòng trừ người gửi |
-| File vượt quá 1 MB | `*** File qua lon, toi da 1048576 byte.\n` — Server không đọc phần dữ liệu đó, huỷ ngay, không chuyển cho ai |
+| File vượt quá 1 MB | `*** File qua lon, toi da 1048576 byte.\n` — Server đọc bỏ phần dữ liệu đó, huỷ ngay, không chuyển cho ai |
+| Dòng `/file ...` quá dài (header sai cú pháp) | `*** Header /file qua dai hoac sai cu phap. Dong ket noi.\n` rồi Server đóng kết nối — không thể đọc bỏ an toàn phần dữ liệu theo sau vì không rõ còn bao nhiêu byte |
 
 **Dấu hiệu phân biệt:** mọi tin do Server sinh ra đều mở đầu bằng `*** `, nên Client chỉ cần so 4 ký tự đầu (`strncmp(buf, "*** ", 4)`) là biết đó không phải tin của người dùng. Tin của người dùng nếu bắt đầu bằng `*** ` sẽ bị Server lọc bỏ. Dòng `/file ...` là trường hợp riêng, không mang tiền tố `*** `: Client nhận diện bằng cách so khớp đúng 6 ký tự đầu `/file `, và sau khi đọc được dòng đó phải chuyển sang đọc tiếp đúng `<so_byte>` byte nhị phân — không được áp dụng cách đọc theo dòng (`\n`) cho phần dữ liệu này.
 
